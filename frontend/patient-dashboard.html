@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Patient Dashboard — MediConnect</title>
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <a href="#main" class="skip-link">Skip to main content</a>
+
+  <div class="prototype-banner" role="note">
+    <strong>Hackathon Prototype:</strong> Not for emergency medical communication or clinical diagnosis. Fictional demo data only.
+  </div>
+
+  <header class="app-header" role="banner">
+    <div class="app-header-inner">
+      <a href="index.html" class="brand-logo" aria-label="MediConnect Home">
+        <span class="brand-logo-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+            <polyline points="22 4 12 14.01 9 11.01"/>
+          </svg>
+        </span>
+        <span>MediConnect</span>
+      </a>
+      <div class="header-actions">
+        <span class="connection-badge" id="socket-status" role="status" aria-live="polite">
+          <span class="connection-dot" id="socket-dot" aria-hidden="true"></span>
+          <span id="socket-label">Connecting...</span>
+        </span>
+        <span class="role-pill">Patient Portal</span>
+        <button type="button" class="btn btn-secondary btn-sm" id="logout-btn">Sign Out</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="dashboard-shell">
+    <aside class="sidebar" aria-label="Patient dashboard navigation">
+      <ul class="sidebar-nav" role="tablist">
+        <li>
+          <button type="button" class="sidebar-btn active" data-panel="overview" role="tab" aria-selected="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+            Overview
+          </button>
+        </li>
+        <li>
+          <button type="button" class="sidebar-btn" data-panel="communicate" role="tab" aria-selected="false">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+            Speech &amp; Captions
+          </button>
+        </li>
+        <li>
+          <button type="button" class="sidebar-btn" data-panel="messages" role="tab" aria-selected="false">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            Doctor Messages
+            <span class="badge-count" id="unread-badge" hidden>0</span>
+          </button>
+        </li>
+        <li>
+          <button type="button" class="sidebar-btn" data-panel="appointments" role="tab" aria-selected="false">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            Appointments
+          </button>
+        </li>
+        <li>
+          <button type="button" class="sidebar-btn" data-panel="instructions" role="tab" aria-selected="false">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg>
+            Visual Instructions
+          </button>
+        </li>
+        <li>
+          <button type="button" class="sidebar-btn" data-panel="accessibility" role="tab" aria-selected="false">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v8"/><path d="M8 12h8"/></svg>
+            Accessibility
+          </button>
+        </li>
+        <li>
+          <button type="button" class="sidebar-btn" data-panel="profile" role="tab" aria-selected="false">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            My Profile
+          </button>
+        </li>
+      </ul>
+    </aside>
+
+    <main id="main" class="dashboard-content" role="main">
+      <!-- Overview Panel -->
+      <section class="panel active" id="panel-overview" aria-labelledby="overview-heading">
+        <div class="page-heading">
+          <div>
+            <h1 id="overview-heading">Welcome back</h1>
+            <p id="overview-subtitle">Your accessible healthcare communication workspace</p>
+          </div>
+          <div class="toolbar">
+            <button type="button" class="btn btn-primary" data-goto="communicate">Open Live Captions &amp; TTS</button>
+            <button type="button" class="btn btn-secondary" data-goto="appointments">Request Appointment</button>
+          </div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-label">Upcoming Appointments</div>
+            <div class="stat-value" id="stat-upcoming">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Unread Messages</div>
+            <div class="stat-value" id="stat-unread">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Visual Instructions</div>
+            <div class="stat-value" id="stat-instructions">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Communication Profile</div>
+            <div class="stat-value" id="stat-profile-mode" style="font-size:1.05rem;margin-top:0.55rem;">Live Captions</div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Upcoming Appointments</h2>
+              <button type="button" class="btn btn-ghost btn-sm" data-goto="appointments">View All</button>
+            </div>
+            <div id="overview-appointments" class="list-stack"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Latest Visual Instructions</h2>
+              <button type="button" class="btn btn-ghost btn-sm" data-goto="instructions">View All</button>
+            </div>
+            <div id="overview-instructions" class="list-stack"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Live Speech-to-Text & Text-to-Speech Panel -->
+      <section class="panel" id="panel-communicate" aria-labelledby="comm-heading">
+        <div class="page-heading">
+          <div>
+            <h1 id="comm-heading">Speech-to-Text &amp; Text-to-Speech</h1>
+            <p>Convert spoken doctor communication into live readable captions, and speak your typed responses aloud.</p>
+          </div>
+        </div>
+
+        <div id="stt-compat-notice" class="notice notice-info" role="note">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+          <div>
+            <strong>Browser Compatibility Note:</strong> Real-time Speech-to-Text uses your browser's native Web Speech API (best supported in <strong>Google Chrome</strong> and <strong>Microsoft Edge</strong>). Firefox and some mobile browsers have limited support; a typed-text fallback is always available below. MediConnect does not claim automatic sign-language translation.
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Live Captions (Speech-to-Text)</h2>
+              <p class="card-subtitle">Press Start Microphone when your doctor speaks</p>
+            </div>
+            <div class="form-group" style="margin-bottom:0;min-width:170px;">
+              <label for="stt-lang" class="sr-only">Recognition language</label>
+              <select id="stt-lang" class="form-select" style="padding:0.4rem 0.65rem;font-size:0.85rem;">
+                <option value="en-US">English (US)</option>
+                <option value="en-GB">English (UK)</option>
+                <option value="en-IN">English (India)</option>
+                <option value="es-ES">Spanish</option>
+                <option value="fr-FR">French</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="comm-status-bar">
+            <div class="mic-indicator" role="status" aria-live="polite">
+              <span class="mic-dot" id="mic-dot" aria-hidden="true"></span>
+              <span id="mic-status-text">Ready — click Start Microphone to begin</span>
+            </div>
+            <div class="toolbar">
+              <label for="caption-size-quick" style="font-size:0.82rem;color:var(--text-secondary);">Text size:</label>
+              <select id="caption-size-quick" class="form-select" style="width:auto;padding:0.3rem 0.6rem;font-size:0.82rem;">
+                <option value="normal">Normal</option>
+                <option value="large">Large</option>
+                <option value="xlarge">Extra Large</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="stt-error-box" class="notice notice-warning" role="alert" style="display:none;"></div>
+
+          <div id="caption-box" class="caption-box" role="log" aria-live="polite" aria-label="Live speech transcription captions">
+            <span id="caption-final"></span>
+            <span id="caption-interim" class="caption-interim"></span>
+            <span id="caption-placeholder" class="caption-placeholder">Spoken words will appear here in real time...</span>
+          </div>
+
+          <div class="toolbar">
+            <button type="button" class="btn btn-primary" id="btn-stt-start">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+              Start Microphone
+            </button>
+            <button type="button" class="btn btn-danger" id="btn-stt-stop" disabled>Stop Recognition</button>
+            <button type="button" class="btn btn-secondary" id="btn-stt-clear">Clear Transcript</button>
+            <button type="button" class="btn btn-secondary" id="btn-stt-copy-to-chat">Copy Transcript to Message</button>
+          </div>
+
+          <div class="form-group" style="margin-top:1.1rem;margin-bottom:0;">
+            <label for="stt-typed-fallback" class="form-label">Typed-Text Fallback (for unsupported browsers or noisy rooms)</label>
+            <div style="display:flex;gap:0.6rem;flex-wrap:wrap;">
+              <input type="text" id="stt-typed-fallback" class="form-input" style="flex:1;min-width:220px;" placeholder="Type what needs to be captured in the transcript...">
+              <button type="button" class="btn btn-secondary" id="btn-add-typed-caption">Add to Captions</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Patient Voice Output (Text-to-Speech)</h2>
+              <p class="card-subtitle">Type your response and let your device read it aloud to the doctor</p>
+            </div>
+            <span class="pref-tag" id="tts-status-text" role="status" aria-live="polite">Ready</span>
+          </div>
+
+          <div class="form-group">
+            <label for="tts-input" class="form-label">Message to Speak Aloud</label>
+            <textarea id="tts-input" class="form-textarea" placeholder="Type your question or response for your doctor (e.g., Could you please repeat that slowly? I prefer written instructions.)"></textarea>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="tts-voice" class="form-label">Voice Selection</label>
+              <select id="tts-voice" class="form-select"></select>
+            </div>
+            <div class="form-group">
+              <label for="tts-rate" class="form-label">Speaking Rate: <strong id="tts-rate-label">1.0x</strong></label>
+              <input type="range" id="tts-rate" min="0.5" max="1.8" step="0.1" value="1.0" style="width:100%;margin-top:0.65rem;accent-color:var(--primary);">
+            </div>
+          </div>
+
+          <div class="toolbar">
+            <button type="button" class="btn btn-primary" id="btn-tts-speak">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+              Speak Aloud
+            </button>
+            <button type="button" class="btn btn-secondary" id="btn-tts-stop">Stop Speaking</button>
+            <button type="button" class="btn btn-secondary" id="btn-tts-send-chat">Send to Doctor Chat</button>
+          </div>
+
+          <div style="margin-top:1rem;">
+            <span class="form-hint" style="margin-bottom:0.4rem;">Quick phrases:</span>
+            <div class="toolbar">
+              <button type="button" class="btn btn-ghost btn-sm" data-quick-phrase="Please speak slowly and clearly so my captions stay accurate.">Please speak slowly</button>
+              <button type="button" class="btn btn-ghost btn-sm" data-quick-phrase="Could you please write down the next steps in MediConnect?">Write next steps</button>
+              <button type="button" class="btn btn-ghost btn-sm" data-quick-phrase="I am ready to continue, thank you.">Ready to continue</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Doctor Messages Panel -->
+      <section class="panel" id="panel-messages" aria-labelledby="msg-heading">
+        <div class="page-heading">
+          <div>
+            <h1 id="msg-heading">Doctor Messages</h1>
+            <p>Send and receive persistent messages connected with speech-to-text and text-to-speech tools.</p>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm" id="refresh-messages-btn">Refresh Messages</button>
+        </div>
+
+        <div class="chat-layout">
+          <div class="contacts-list">
+            <div class="contacts-header">Available Doctors</div>
+            <div class="contacts-items" id="doctor-contacts"></div>
+          </div>
+
+          <div class="chat-pane">
+            <div class="chat-pane-header">
+              <div>
+                <div style="font-weight:700;" id="chat-partner-name">Select a doctor</div>
+                <div style="font-size:0.8rem;color:var(--text-secondary);" id="chat-partner-meta">Choose a doctor from the left to view your conversation</div>
+              </div>
+              <div class="toolbar">
+                <button type="button" class="btn btn-secondary btn-sm" id="chat-read-last-btn" disabled>Speak Last Reply</button>
+              </div>
+            </div>
+
+            <div class="chat-messages" id="chat-messages" role="log" aria-live="polite" aria-label="Conversation history">
+              <div class="empty-state">Select a doctor to start or continue a conversation.</div>
+            </div>
+            <div class="chat-typing" id="chat-typing" aria-live="polite"></div>
+
+            <form class="chat-composer" id="chat-form">
+              <div class="chat-composer-row">
+                <label for="chat-input" class="sr-only">Write a message to your doctor</label>
+                <textarea id="chat-input" class="form-textarea" placeholder="Type your message to the doctor..." disabled></textarea>
+                <button type="button" class="btn btn-secondary" id="chat-speak-btn" disabled title="Read your typed message aloud">Speak</button>
+                <button type="submit" class="btn btn-primary" id="chat-send-btn" disabled>Send</button>
+              </div>
+              <div id="chat-error" style="color:var(--danger);font-size:0.82rem;" role="alert" hidden></div>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- Appointments Panel -->
+      <section class="panel" id="panel-appointments" aria-labelledby="appt-heading">
+        <div class="page-heading">
+          <div>
+            <h1 id="appt-heading">Appointments</h1>
+            <p>Request consultations with your preferred communication mode and track status updates.</p>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm" id="refresh-appts-btn">Refresh</button>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Request a New Appointment</h2>
+          </div>
+          <div id="appt-form-message" role="alert" style="display:none;"></div>
+          <form id="appointment-form">
+            <div class="form-row">
+              <div class="form-group">
+                <label for="appt-doctor" class="form-label">Select Doctor *</label>
+                <select id="appt-doctor" class="form-select" required></select>
+              </div>
+              <div class="form-group">
+                <label for="appt-mode" class="form-label">Communication Mode</label>
+                <select id="appt-mode" class="form-select">
+                  <option value="Live Captions + Text">Live Captions + Text</option>
+                  <option value="Text-Only Messaging">Text-Only Messaging</option>
+                  <option value="Text-to-Speech Assisted">Text-to-Speech Assisted</option>
+                  <option value="Visual Instructions First">Visual Instructions First</option>
+                  <option value="High-Contrast / Tactile-Friendly">High-Contrast / Tactile-Friendly</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="appt-date" class="form-label">Preferred Date *</label>
+                <input type="date" id="appt-date" class="form-input" required>
+              </div>
+              <div class="form-group">
+                <label for="appt-time" class="form-label">Preferred Time *</label>
+                <input type="time" id="appt-time" class="form-input" required>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="appt-reason" class="form-label">Reason for Visit *</label>
+              <textarea id="appt-reason" class="form-textarea" required placeholder="Briefly describe what you would like to discuss..."></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary" id="appt-submit-btn">Submit Appointment Request</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Upcoming Appointments</h2>
+          </div>
+          <div id="upcoming-appointments-list" class="list-stack"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Previous &amp; Cancelled Appointments</h2>
+          </div>
+          <div id="past-appointments-list" class="list-stack"></div>
+        </div>
+      </section>
+
+      <!-- Visual Medical Instructions Panel -->
+      <section class="panel" id="panel-instructions" aria-labelledby="inst-heading">
+        <div class="page-heading">
+          <div>
+            <h1 id="inst-heading">Visual Medical Instructions</h1>
+            <p>Clear, step-by-step medication schedules, preparation guides, and follow-up plans shared by your doctors.</p>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm" id="refresh-inst-btn">Refresh</button>
+        </div>
+        <div class="notice notice-info" role="note">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+          <div>Instructions shown with a <strong>Sample Demo Data</strong> badge are educational hackathon examples only — MediConnect does not generate automatic diagnoses or prescriptions.</div>
+        </div>
+        <div id="patient-instructions-list"></div>
+      </section>
+
+      <!-- Accessibility Settings Panel -->
+      <section class="panel" id="panel-accessibility" aria-labelledby="a11y-heading">
+        <div class="page-heading">
+          <div>
+            <h1 id="a11y-heading">Accessibility &amp; Communication Preferences</h1>
+            <p>Your preferences are saved to the database, applied immediately, and shared with doctors you book with.</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <div id="a11y-message" role="alert" style="display:none;"></div>
+          <form id="a11y-form">
+            <div class="form-row">
+              <div class="form-group">
+                <label for="pref-comm-profile" class="form-label">Communication Profile</label>
+                <select id="pref-comm-profile" class="form-select">
+                  <option value="live_captions">Live Captions (Speech-to-Text)</option>
+                  <option value="text_only">Text-Based Communication</option>
+                  <option value="tts_assisted">Text-to-Speech Assisted</option>
+                  <option value="visual_first">Visual Instructions First</option>
+                  <option value="tactile_high_contrast">High-Contrast / Tactile-Friendly</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="pref-caption-size" class="form-label">Caption Text Size</label>
+                <select id="pref-caption-size" class="form-select">
+                  <option value="normal">Normal</option>
+                  <option value="large">Large</option>
+                  <option value="xlarge">Extra Large</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="pref-item">
+              <div class="pref-info">
+                <strong>Enable Live Captions</strong>
+                <span>Prioritize real-time speech-to-text transcripts during consultations.</span>
+              </div>
+              <input type="checkbox" id="pref-live-captions" class="toggle-checkbox">
+            </div>
+
+            <div class="pref-item">
+              <div class="pref-info">
+                <strong>Prefer Text-Based Communication</strong>
+                <span>Notify doctors that you prefer written chat messages and visit summaries.</span>
+              </div>
+              <input type="checkbox" id="pref-text-comm" class="toggle-checkbox">
+            </div>
+
+            <div class="pref-item">
+              <div class="pref-info">
+                <strong>Enable Text-to-Speech Assistance</strong>
+                <span>Use browser voice synthesis controls to read your typed responses aloud.</span>
+              </div>
+              <input type="checkbox" id="pref-tts" class="toggle-checkbox">
+            </div>
+
+            <div class="pref-item">
+              <div class="pref-info">
+                <strong>Visual Instructions Preference</strong>
+                <span>Request step-by-step illustrated care cards for follow-up guidance.</span>
+              </div>
+              <input type="checkbox" id="pref-visual" class="toggle-checkbox">
+            </div>
+
+            <div class="pref-item">
+              <div class="pref-info">
+                <strong>Large Text Mode</strong>
+                <span>Increase text sizing across the entire dashboard for easier reading.</span>
+              </div>
+              <input type="checkbox" id="pref-large-text" class="toggle-checkbox">
+            </div>
+
+            <div class="pref-item">
+              <div class="pref-info">
+                <strong>High-Contrast Mode</strong>
+                <span>Apply a high-contrast black-and-white color scheme with strong focus borders.</span>
+              </div>
+              <input type="checkbox" id="pref-high-contrast" class="toggle-checkbox">
+            </div>
+
+            <div class="pref-item">
+              <div class="pref-info">
+                <strong>Reduced Motion</strong>
+                <span>Minimize animations and visual transitions throughout the interface.</span>
+              </div>
+              <input type="checkbox" id="pref-reduced-motion" class="toggle-checkbox">
+            </div>
+
+            <div class="form-group" style="margin-top:1rem;">
+              <label for="pref-speech-rate" class="form-label">Default Text-to-Speech Rate: <strong id="pref-rate-label">1.0x</strong></label>
+              <input type="range" id="pref-speech-rate" min="0.5" max="1.8" step="0.1" value="1.0" style="width:100%;max-width:360px;accent-color:var(--primary);">
+            </div>
+
+            <button type="submit" class="btn btn-primary" id="save-a11y-btn">Save Accessibility Preferences</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- Patient Profile Panel -->
+      <section class="panel" id="panel-profile" aria-labelledby="profile-heading">
+        <div class="page-heading">
+          <div>
+            <h1 id="profile-heading">My Profile</h1>
+            <p>Keep your contact details and communication identity up to date.</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <div id="profile-message" role="alert" style="display:none;"></div>
+          <form id="profile-form">
+            <div class="form-row">
+              <div class="form-group">
+                <label for="prof-name" class="form-label">Full Name</label>
+                <input type="text" id="prof-name" class="form-input" required>
+              </div>
+              <div class="form-group">
+                <label for="prof-email" class="form-label">Email Address</label>
+                <input type="email" id="prof-email" class="form-input" disabled>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="prof-dob" class="form-label">Date of Birth</label>
+                <input type="date" id="prof-dob" class="form-input">
+              </div>
+              <div class="form-group">
+                <label for="prof-phone" class="form-label">Phone Number</label>
+                <input type="tel" id="prof-phone" class="form-input">
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="prof-hearing" class="form-label">Hearing / Access Profile</label>
+                <select id="prof-hearing" class="form-select">
+                  <option value="Deaf">Deaf</option>
+                  <option value="DeafBlind">DeafBlind</option>
+                  <option value="Hard of Hearing">Hard of Hearing</option>
+                  <option value="Speech / Written Preferred">Prefer Written / Speech-Assisted</option>
+                  <option value="Prefer not to say">Prefer not to say</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="prof-lang" class="form-label">Preferred Language</label>
+                <input type="text" id="prof-lang" class="form-input" placeholder="English">
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="prof-emergency" class="form-label">Emergency Contact (optional, demo only)</label>
+              <input type="text" id="prof-emergency" class="form-input" placeholder="Name and phone">
+            </div>
+            <div class="form-group">
+              <label for="prof-notes" class="form-label">Communication Notes for Care Team</label>
+              <textarea id="prof-notes" class="form-textarea" placeholder="Share helpful communication tips for doctors..."></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary" id="save-profile-btn">Save Profile Changes</button>
+          </form>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/speech.js"></script>
+  <script src="js/patient-dashboard.js"></script>
+</body>
+</html>

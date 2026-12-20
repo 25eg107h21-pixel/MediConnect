@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Doctor Dashboard — MediConnect</title>
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <a href="#main" class="skip-link">Skip to main content</a>
+
+  <div class="prototype-banner" role="note">
+    <strong>Hackathon Prototype:</strong> Not for emergency medical communication or clinical diagnosis. Fictional demo data only.
+  </div>
+
+  <header class="app-header" role="banner">
+    <div class="app-header-inner">
+      <a href="index.html" class="brand-logo" aria-label="MediConnect Home">
+        <span class="brand-logo-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+            <polyline points="22 4 12 14.01 9 11.01"/>
+          </svg>
+        </span>
+        <span>MediConnect</span>
+      </a>
+      <div class="header-actions">
+        <span class="connection-badge" id="socket-status" role="status" aria-live="polite">
+          <span class="connection-dot" id="socket-dot" aria-hidden="true"></span>
+          <span id="socket-label">Connecting...</span>
+        </span>
+        <span class="role-pill doctor">Doctor Portal</span>
+        <button type="button" class="btn btn-secondary btn-sm" id="logout-btn">Sign Out</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="dashboard-shell">
+    <aside class="sidebar" aria-label="Doctor dashboard navigation">
+      <ul class="sidebar-nav" role="tablist">
+        <li>
+          <button type="button" class="sidebar-btn active" data-panel="overview" role="tab" aria-selected="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+            Overview
+          </button>
+        </li>
+        <li>
+          <button type="button" class="sidebar-btn" data-panel="appointments" role="tab" aria-selected="false">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            Appointments
+            <span class="badge-count" id="pending-badge" hidden>0</span>
+          </button>
+        </li>
+        <li>
+          <button type="button" class="sidebar-btn" data-panel="messages" role="tab" aria-selected="false">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            Patient Messages
+            <span class="badge-count" id="unread-badge" hidden>0</span>
+          </button>
+        </li>
+        <li>
+          <button type="button" class="sidebar-btn" data-panel="instructions" role="tab" aria-selected="false">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg>
+            Visual Instructions
+          </button>
+        </li>
+        <li>
+          <button type="button" class="sidebar-btn" data-panel="patients" role="tab" aria-selected="false">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            Patients &amp; Access
+          </button>
+        </li>
+        <li>
+          <button type="button" class="sidebar-btn" data-panel="profile" role="tab" aria-selected="false">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            Doctor Profile
+          </button>
+        </li>
+      </ul>
+    </aside>
+
+    <main id="main" class="dashboard-content" role="main">
+      <!-- Overview Panel -->
+      <section class="panel active" id="panel-overview" aria-labelledby="doc-overview-heading">
+        <div class="page-heading">
+          <div>
+            <h1 id="doc-overview-heading">Doctor Dashboard</h1>
+            <p id="doc-overview-subtitle">Manage appointment requests, accessible patient communication, and visual care guides.</p>
+          </div>
+          <div class="toolbar">
+            <button type="button" class="btn btn-primary" data-goto="instructions">Share Visual Instructions</button>
+            <button type="button" class="btn btn-secondary" data-goto="messages">Open Patient Messages</button>
+          </div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-label">Pending Requests</div>
+            <div class="stat-value" id="stat-pending">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Confirmed Upcoming</div>
+            <div class="stat-value" id="stat-confirmed">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Unread Messages</div>
+            <div class="stat-value" id="stat-unread">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Connected Patients</div>
+            <div class="stat-value" id="stat-patients">0</div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Pending Appointment Requests</h2>
+              <button type="button" class="btn btn-ghost btn-sm" data-goto="appointments">Manage All</button>
+            </div>
+            <div id="overview-requests" class="list-stack"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Connected Patients &amp; Preferences</h2>
+              <button type="button" class="btn btn-ghost btn-sm" data-goto="patients">View Directory</button>
+            </div>
+            <div id="overview-patients" class="list-stack"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Appointments Panel -->
+      <section class="panel" id="panel-appointments" aria-labelledby="doc-appt-heading">
+        <div class="page-heading">
+          <div>
+            <h1 id="doc-appt-heading">Appointment Requests &amp; Schedule</h1>
+            <p>Review each patient's communication preferences before accepting or updating an appointment.</p>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm" id="refresh-appts-btn">Refresh</button>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Pending Requests</h2>
+          </div>
+          <div id="doc-pending-list" class="list-stack"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Confirmed Upcoming Appointments</h2>
+          </div>
+          <div id="doc-confirmed-list" class="list-stack"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Past, Completed &amp; Cancelled</h2>
+          </div>
+          <div id="doc-past-list" class="list-stack"></div>
+        </div>
+      </section>
+
+      <!-- Patient Messaging Panel (includes Doctor Live Speech-to-Text Relay!) -->
+      <section class="panel" id="panel-messages" aria-labelledby="doc-msg-heading">
+        <div class="page-heading">
+          <div>
+            <h1 id="doc-msg-heading">Patient Communication</h1>
+            <p>Communicate directly via persistent text messages or dictate live captions for your patient using browser Speech-to-Text.</p>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm" id="refresh-messages-btn">Refresh Messages</button>
+        </div>
+
+        <div class="chat-layout">
+          <div class="contacts-list">
+            <div class="contacts-header">Connected Patients</div>
+            <div class="contacts-items" id="patient-contacts"></div>
+          </div>
+
+          <div class="chat-pane">
+            <div class="chat-pane-header">
+              <div>
+                <div style="font-weight:700;" id="chat-partner-name">Select a patient</div>
+                <div style="font-size:0.8rem;color:var(--text-secondary);" id="chat-partner-meta">Only patients connected to your practice appear here</div>
+              </div>
+              <div id="chat-partner-prefs" class="toolbar"></div>
+            </div>
+
+            <div class="chat-messages" id="chat-messages" role="log" aria-live="polite" aria-label="Conversation history">
+              <div class="empty-state">Select a patient to view message history and communicate.</div>
+            </div>
+            <div class="chat-typing" id="chat-typing" aria-live="polite"></div>
+
+            <form class="chat-composer" id="chat-form">
+              <div class="toolbar" style="justify-content:space-between;">
+                <div class="toolbar">
+                  <button type="button" class="btn btn-secondary btn-sm" id="doc-stt-btn" disabled>Dictate Caption (Mic)</button>
+                  <button type="button" class="btn btn-danger btn-sm" id="doc-stt-stop-btn" hidden>Stop Mic</button>
+                  <span style="font-size:0.8rem;color:var(--text-secondary);" id="doc-stt-status" role="status" aria-live="polite"></span>
+                </div>
+                <span style="font-size:0.78rem;color:var(--text-muted);" id="doc-msg-mode-hint">Mode: Written Reply</span>
+              </div>
+              <div class="chat-composer-row">
+                <label for="chat-input" class="sr-only">Reply to patient</label>
+                <textarea id="chat-input" class="form-textarea" placeholder="Write a clear, plain-language reply to your patient..." disabled></textarea>
+                <button type="button" class="btn btn-secondary" id="chat-speak-btn" disabled title="Test spoken output">Speak</button>
+                <button type="submit" class="btn btn-primary" id="chat-send-btn" disabled>Send</button>
+              </div>
+              <div id="chat-error" style="color:var(--danger);font-size:0.82rem;" role="alert" hidden></div>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- Visual Medical Instructions Builder & List -->
+      <section class="panel" id="panel-instructions" aria-labelledby="doc-inst-heading">
+        <div class="page-heading">
+          <div>
+            <h1 id="doc-inst-heading">Visual Medical Instructions</h1>
+            <p>Create, edit, and share accessible step-by-step care cards. MediConnect does not generate automatic diagnoses or prescriptions.</p>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm" id="reset-inst-form-btn">New Instruction</button>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title" id="inst-form-title">Create &amp; Share Visual Instruction</h2>
+            <span class="pref-tag" id="inst-editing-badge" hidden>Editing Existing</span>
+          </div>
+          <div id="inst-form-message" role="alert" style="display:none;"></div>
+          <form id="instruction-form">
+            <input type="hidden" id="inst-id" value="">
+            <div class="form-row">
+              <div class="form-group">
+                <label for="inst-patient" class="form-label">Select Patient *</label>
+                <select id="inst-patient" class="form-select" required></select>
+              </div>
+              <div class="form-group">
+                <label for="inst-category" class="form-label">Category *</label>
+                <select id="inst-category" class="form-select" required>
+                  <option value="medication">Medication Schedule</option>
+                  <option value="procedure">Procedure Preparation</option>
+                  <option value="followup">Follow-Up Care</option>
+                  <option value="post_consultation">Post-Consultation Guide</option>
+                  <option value="general">General Guidance</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="inst-title" class="form-label">Instruction Title *</label>
+                <input type="text" id="inst-title" class="form-input" required placeholder="e.g., Follow-Up Care Checklist (Sample)">
+              </div>
+              <div class="form-group">
+                <label for="inst-followup-date" class="form-label">Follow-Up Date (optional)</label>
+                <input type="date" id="inst-followup-date" class="form-input">
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="inst-summary" class="form-label">Plain-Language Summary *</label>
+              <textarea id="inst-summary" class="form-textarea" required placeholder="Summarize the instruction in clear, accessible language..."></textarea>
+            </div>
+
+            <div class="form-group">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.5rem;">
+                <label class="form-label" style="margin-bottom:0;">Step-by-Step Visual Guide *</label>
+                <button type="button" class="btn btn-secondary btn-sm" id="add-step-btn">+ Add Step</button>
+              </div>
+              <div id="steps-builder"></div>
+            </div>
+
+            <div class="form-group">
+              <label for="inst-warnings" class="form-label">Safety Note / When to Contact Clinic (optional)</label>
+              <input type="text" id="inst-warnings" class="form-input" placeholder="e.g., Sample guide only. Contact the clinic for urgent questions or emergencies.">
+            </div>
+
+            <div class="toolbar">
+              <button type="submit" class="btn btn-primary" id="inst-submit-btn">Share with Patient</button>
+              <button type="button" class="btn btn-ghost" id="inst-cancel-edit-btn" hidden>Cancel Edit</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Shared Instructions</h2>
+            <button type="button" class="btn btn-secondary btn-sm" id="refresh-inst-btn">Refresh</button>
+          </div>
+          <div id="doc-instructions-list"></div>
+        </div>
+      </section>
+
+      <!-- Connected Patients & Communication Preferences -->
+      <section class="panel" id="panel-patients" aria-labelledby="doc-patients-heading">
+        <div class="page-heading">
+          <div>
+            <h1 id="doc-patients-heading">Connected Patients &amp; Communication Preferences</h1>
+            <p>Access is restricted strictly to patients connected to your practice through appointments, messages, or shared care instructions.</p>
+          </div>
+        </div>
+        <div id="patients-directory" class="list-stack"></div>
+      </section>
+
+      <!-- Doctor Profile -->
+      <section class="panel" id="panel-profile" aria-labelledby="doc-profile-heading">
+        <div class="page-heading">
+          <div>
+            <h1 id="doc-profile-heading">Doctor Profile</h1>
+            <p>Update your professional details shown to patients during appointment selection.</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <div id="doc-profile-message" role="alert" style="display:none;"></div>
+          <form id="doc-profile-form">
+            <div class="form-row">
+              <div class="form-group">
+                <label for="doc-name" class="form-label">Full Name</label>
+                <input type="text" id="doc-name" class="form-input" required>
+              </div>
+              <div class="form-group">
+                <label for="doc-email" class="form-label">Email Address</label>
+                <input type="email" id="doc-email" class="form-input" disabled>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="doc-spec" class="form-label">Specialization *</label>
+                <input type="text" id="doc-spec" class="form-input" required>
+              </div>
+              <div class="form-group">
+                <label for="doc-clinic" class="form-label">Clinic / Hospital</label>
+                <input type="text" id="doc-clinic" class="form-input">
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="doc-license" class="form-label">License / Demo ID</label>
+                <input type="text" id="doc-license" class="form-input">
+              </div>
+              <div class="form-group">
+                <label for="doc-exp" class="form-label">Years of Experience</label>
+                <input type="number" id="doc-exp" class="form-input" min="0" max="80">
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="doc-hours" class="form-label">Consultation Hours</label>
+              <input type="text" id="doc-hours" class="form-input">
+            </div>
+            <div class="form-group">
+              <label for="doc-bio" class="form-label">Professional Bio</label>
+              <textarea id="doc-bio" class="form-textarea"></textarea>
+            </div>
+            <div class="pref-item" style="padding-top:0;">
+              <div class="pref-info">
+                <strong>Accepting New Appointment Requests</strong>
+                <span>Allow patients to select you when requesting consultations.</span>
+              </div>
+              <input type="checkbox" id="doc-accepting" class="toggle-checkbox" checked>
+            </div>
+            <button type="submit" class="btn btn-primary" id="save-doc-profile-btn" style="margin-top:0.75rem;">Save Doctor Profile</button>
+          </form>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/speech.js"></script>
+  <script src="js/doctor-dashboard.js"></script>
+</body>
+</html>

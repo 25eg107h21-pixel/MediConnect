@@ -1,0 +1,1237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MediConnect - Accessible Healthcare Communication Platform</title>
+  <meta name="description" content="MediConnect enables direct, private conversations between Deaf, DeafBlind, and Hard of Hearing patients and their doctors — no interpreter needed.">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --primary: #2563eb;
+      --primary-light: #3b82f6;
+      --primary-dark: #1d4ed8;
+      --secondary: #0891b2;
+      --accent: #f59e0b;
+      --success: #10b981;
+      --bg: #f8fafc;
+      --bg-card: #ffffff;
+      --text-primary: #1e293b;
+      --text-secondary: #64748b;
+      --text-muted: #94a3b8;
+      --border: #e2e8f0;
+      --radius: 12px;
+      --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+      --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.1);
+      --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.1);
+      --transition: all 0.3s ease;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --primary: #3b82f6;
+        --primary-light: #60a5fa;
+        --primary-dark: #2563eb;
+        --secondary: #06b6d4;
+        --accent: #fbbf24;
+        --success: #34d399;
+        --bg: #0f172a;
+        --bg-card: #1e293b;
+        --text-primary: #f1f5f9;
+        --text-secondary: #94a3b8;
+        --text-muted: #64748b;
+        --border: #334155;
+        --shadow-sm: 0 1px 2px rgba(0,0,0,0.3);
+        --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.4);
+        --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.4);
+      }
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text-primary);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    .sr-only {
+      position: absolute; width: 1px; height: 1px; padding: 0;
+      margin: -1px; overflow: hidden; clip: rect(0,0,0,0);
+      white-space: nowrap; border: 0;
+    }
+
+    /* Skip Link */
+    .skip-link {
+      position: absolute; top: -40px; left: 0;
+      background: var(--primary); color: white;
+      padding: 8px 16px; z-index: 1000;
+      transition: top 0.3s;
+    }
+    .skip-link:focus { top: 0; }
+
+    /* Header */
+    header {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(255,255,255,0.95);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      header { background: rgba(15,23,42,0.95); }
+    }
+
+    .nav-container {
+      max-width: 1200px; margin: 0 auto;
+      padding: 1rem 1.5rem;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+
+    .logo {
+      display: flex; align-items: center; gap: 0.75rem;
+      font-size: 1.5rem; font-weight: 700; color: var(--primary);
+      text-decoration: none;
+    }
+
+    .logo-icon {
+      width: 40px; height: 40px;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      color: white; font-size: 1.25rem;
+    }
+
+    nav ul {
+      display: flex; gap: 2rem; list-style: none;
+    }
+
+    nav a {
+      color: var(--text-secondary); text-decoration: none;
+      font-weight: 500; transition: var(--transition);
+      position: relative;
+    }
+
+    nav a:hover, nav a:focus {
+      color: var(--primary);
+    }
+
+    nav a::after {
+      content: ''; position: absolute; bottom: -4px; left: 0;
+      width: 0; height: 2px; background: var(--primary);
+      transition: width 0.3s;
+    }
+
+    nav a:hover::after { width: 100%; }
+
+    .nav-cta {
+      background: var(--primary); color: white;
+      padding: 0.625rem 1.5rem; border-radius: var(--radius);
+      font-weight: 600; text-decoration: none;
+      transition: var(--transition);
+    }
+
+    .nav-cta:hover { background: var(--primary-dark); transform: translateY(-1px); }
+
+    /* Mobile Menu */
+    .menu-toggle { display: none; background: none; border: none; cursor: pointer; }
+    .menu-toggle svg { width: 24px; height: 24px; }
+
+    /* Hero Section */
+    .hero {
+      min-height: 90vh; display: flex; align-items: center;
+      padding: 4rem 1.5rem; max-width: 1200px; margin: 0 auto;
+    }
+
+    .hero-content { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: center; width: 100%; }
+
+    .hero-text { animation: fadeInUp 0.8s ease; }
+
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      background: var(--bg-accent, #eff6ff);
+      color: var(--primary); padding: 0.5rem 1rem;
+      border-radius: 50px; font-size: 0.875rem; font-weight: 600;
+      margin-bottom: 1.5rem; width: fit-content;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .hero-badge { background: rgba(59,130,246,0.2); }
+    }
+
+    h1 {
+      font-size: clamp(2.5rem, 5vw, 3.5rem); font-weight: 800;
+      line-height: 1.1; margin-bottom: 1.5rem;
+      color: var(--text-primary);
+    }
+
+    .hero-subtitle {
+      font-size: 1.25rem; color: var(--text-secondary);
+      margin-bottom: 2rem; max-width: 500px; line-height: 1.7;
+    }
+
+    .hero-buttons { display: flex; gap: 1rem; flex-wrap: wrap; }
+
+    .btn {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      padding: 0.875rem 1.75rem; border-radius: var(--radius);
+      font-weight: 600; font-size: 1rem; text-decoration: none;
+      border: none; cursor: pointer; transition: var(--transition);
+    }
+
+    .btn-primary {
+      background: var(--primary); color: white;
+    }
+
+    .btn-primary:hover { background: var(--primary-dark); transform: translateY(-2px); box-shadow: var(--shadow-lg); }
+
+    .btn-secondary {
+      background: transparent; color: var(--text-primary);
+      border: 2px solid var(--border);
+    }
+
+    .btn-secondary:hover { border-color: var(--primary); color: var(--primary); }
+
+    /* Hero Visual */
+    .hero-visual { position: relative; animation: fadeIn 1s ease 0.2s both; }
+
+    .hero-illustration {
+      width: 100%; max-width: 500px; aspect-ratio: 1;
+      background: var(--bg-card); border-radius: 24px;
+      box-shadow: var(--shadow-lg); border: 1px solid var(--border);
+      position: relative; overflow: hidden;
+    }
+
+    .illustration-scene {
+      width: 100%; height: 100%; position: relative;
+    }
+
+    /* Animated elements */
+    .floating-element {
+      position: absolute; animation: float 3s ease-in-out infinite;
+    }
+
+    .floating-element:nth-child(2) { animation-delay: 0.5s; }
+    .floating-element:nth-child(3) { animation-delay: 1s; }
+    .floating-element:nth-child(4) { animation-delay: 1.5s; }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    /* Features Section */
+    .features {
+      padding: 6rem 1.5rem; background: var(--bg-card);
+    }
+
+    .section-container { max-width: 1200px; margin: 0 auto; }
+
+    .section-header { text-align: center; margin-bottom: 4rem; }
+
+    .section-tag {
+      display: inline-block; background: var(--bg-accent, #eff6ff);
+      color: var(--primary); padding: 0.5rem 1rem; border-radius: 50px;
+      font-size: 0.875rem; font-weight: 600; margin-bottom: 1rem;
+    }
+
+    .section-title { font-size: clamp(2rem, 4vw, 2.5rem); font-weight: 700; margin-bottom: 1rem; }
+    .section-subtitle { font-size: 1.125rem; color: var(--text-secondary); max-width: 600px; margin: 0 auto; }
+
+    .features-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; }
+
+    .feature-card {
+      background: var(--bg); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 2rem;
+      transition: var(--transition); position: relative;
+      overflow: hidden;
+    }
+
+    .feature-card::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0;
+      height: 4px; background: linear-gradient(90deg, var(--primary), var(--secondary));
+      transform: scaleX(0); transform-origin: left; transition: transform 0.3s;
+    }
+
+    .feature-card:hover::before { transform: scaleX(1); }
+    .feature-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); }
+
+    .feature-icon {
+      width: 56px; height: 56px; border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 1.25rem; font-size: 1.5rem;
+    }
+
+    .feature-icon.speech { background: #dbeafe; color: var(--primary); }
+    .feature-icon.text { background: #d1fae5; color: var(--success); }
+    .feature-icon.visual { background: #fef3c7; color: var(--accent); }
+    .feature-icon.appointment { background: #fce7f3; color: #ec4899; }
+    .feature-icon.dashboard { background: #e0e7ff; color: #6366f1; }
+
+    .feature-title { font-size: 1.125rem; font-weight: 600; margin-bottom: 0.5rem; }
+    .feature-desc { color: var(--text-secondary); font-size: 0.9375rem; line-height: 1.6; }
+
+    /* How It Works */
+    .how-it-works {
+      padding: 6rem 1.5rem; background: var(--bg);
+    }
+
+    .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 2rem; }
+
+    .step { position: relative; text-align: center; padding: 2rem 1.5rem; }
+
+    .step-number {
+      width: 64px; height: 64px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: white; font-size: 1.5rem; font-weight: 700;
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 1.5rem; box-shadow: var(--shadow-md);
+    }
+
+    .step::after {
+      content: ''; position: absolute; top: 32px; right: -50%;
+      width: 100%; height: 2px; background: var(--border);
+      z-index: -1;
+    }
+
+    .step:last-child::after { display: none; }
+
+    .step-title { font-size: 1.125rem; font-weight: 600; margin-bottom: 0.5rem; }
+    .step-desc { color: var(--text-secondary); font-size: 0.9375rem; }
+
+    /* Demo Section */
+    .demo {
+      padding: 6rem 1.5rem; background: var(--bg-card);
+    }
+
+    .demo-container { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; align-items: start; }
+
+    .demo-phone {
+      width: 100%; max-width: 320px; margin: 0 auto;
+      background: #1e293b; border-radius: 32px; padding: 8px;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .phone-screen {
+      background: white; border-radius: 24px; overflow: hidden;
+      min-height: 600px; position: relative;
+    }
+
+    .phone-header {
+      background: var(--primary); color: white; padding: 1rem;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+
+    .phone-content { padding: 1.5rem; }
+
+    .demo-scenario {
+      background: #f0f9ff; border: 1px solid #bae6fd;
+      border-radius: 12px; padding: 1rem; margin-bottom: 1rem;
+    }
+
+    .scenario-label { font-size: 0.75rem; font-weight: 600; color: var(--primary); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.5rem; }
+    .scenario-text { font-size: 0.875rem; color: var(--text-primary); }
+
+    .demo-controls {
+      display: flex; flex-direction: column; gap: 1rem; margin-top: 1.5rem;
+    }
+
+    .control-btn {
+      background: white; border: 1px solid var(--border);
+      padding: 1rem; border-radius: 12px; text-align: left;
+      cursor: pointer; transition: var(--transition);
+    }
+
+    .control-btn:hover { border-color: var(--primary); background: #f8fafc; }
+    .control-btn.active { border-color: var(--primary); background: #eff6ff; }
+
+    .control-icon { width: 20px; height: 20px; margin-right: 0.75rem; vertical-align: middle; }
+
+    /* Accessibility Features */
+    .accessibility {
+      padding: 6rem 1.5rem; background: var(--bg);
+    }
+
+    .access-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.5rem; margin-top: 3rem;
+    }
+
+    .access-card {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 2rem; text-align: center;
+      transition: var(--transition);
+    }
+
+    .access-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); }
+
+    .access-icon { width: 48px; height: 48px; margin: 0 auto 1rem; color: var(--primary); }
+
+    /* Testimonials */
+    .testimonials {
+      padding: 6rem 1.5rem; background: var(--bg-card);
+    }
+
+    .testimonial-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1.5rem; margin-top: 3rem;
+    }
+
+    .testimonial-card {
+      background: var(--bg); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 2rem;
+    }
+
+    .testimonial-stars { color: var(--accent); margin-bottom: 1rem; }
+    .testimonial-text { color: var(--text-secondary); margin-bottom: 1.5rem; line-height: 1.7; }
+    .testimonial-author { display: flex; align-items: center; gap: 0.75rem; }
+    .author-avatar {
+      width: 44px; height: 44px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      display: flex; align-items: center; justify-content: center;
+      color: white; font-weight: 600;
+    }
+
+    /* CTA Section */
+    .cta-section {
+      padding: 6rem 1.5rem; background: linear-gradient(135deg, var(--primary), var(--secondary));
+      text-align: center; color: white;
+    }
+
+    .cta-title { font-size: clamp(2rem, 4vw, 2.5rem); font-weight: 700; margin-bottom: 1rem; }
+    .cta-text { font-size: 1.125rem; opacity: 0.9; max-width: 600px; margin: 0 auto 2rem; }
+    .cta-buttons { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+
+    .btn-white { background: white; color: var(--primary); }
+    .btn-white:hover { background: #f1f5f9; transform: translateY(-2px); }
+
+    .btn-outline-white { background: transparent; color: white; border: 2px solid white; }
+    .btn-outline-white:hover { background: white; color: var(--primary); }
+
+    /* Footer */
+    footer {
+      background: var(--bg-card); border-top: 1px solid var(--border);
+      padding: 4rem 1.5rem 2rem;
+    }
+
+    .footer-grid {
+      display: grid; grid-template-columns: 2fr repeat(3, 1fr); gap: 3rem;
+      max-width: 1200px; margin: 0 auto 3rem;
+    }
+
+    .footer-brand p { color: var(--text-secondary); margin-top: 1rem; max-width: 300px; }
+
+    .footer-title { font-weight: 600; margin-bottom: 1.25rem; }
+    .footer-links { list-style: none; display: flex; flex-direction: column; gap: 0.75rem; }
+    .footer-links a { color: var(--text-secondary); text-decoration: none; transition: var(--transition); }
+    .footer-links a:hover { color: var(--primary); }
+
+    .footer-bottom {
+      max-width: 1200px; margin: 0 auto; padding-top: 2rem;
+      border-top: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 1rem;
+    }
+
+    .footer-bottom p { color: var(--text-muted); font-size: 0.875rem; }
+
+    .social-links { display: flex; gap: 1rem; }
+    .social-links a {
+      width: 40px; height: 40px; border-radius: 50%;
+      background: var(--bg); border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      color: var(--text-secondary); transition: var(--transition);
+    }
+
+    .social-links a:hover { background: var(--primary); border-color: var(--primary); color: white; }
+
+    /* Responsive */
+    @media (max-width: 900px) {
+      .hero-content { grid-template-columns: 1fr; text-align: center; gap: 3rem; }
+      .hero-subtitle { margin-left: auto; margin-right: auto; }
+      .hero-buttons { justify-content: center; }
+      .hero-illustration { max-width: 400px; margin: 0 auto; }
+      .demo-container { grid-template-columns: 1fr; }
+      .demo-phone { max-width: 100%; }
+      .footer-grid { grid-template-columns: 1fr 1fr; }
+    }
+
+    @media (max-width: 640px) {
+      nav ul { display: none; position: absolute; top: 100%; left: 0; right: 0; background: var(--bg-card); flex-direction: column; padding: 1.5rem; gap: 1rem; border-bottom: 1px solid var(--border); }
+      nav ul.open { display: flex; }
+      .menu-toggle { display: block; }
+      .footer-grid { grid-template-columns: 1fr; text-align: center; }
+      .footer-links { align-items: center; }
+      .footer-bottom { flex-direction: column; text-align: center; }
+      .steps { grid-template-columns: 1fr; }
+      .step::after { display: none; }
+    }
+
+    /* Reduced Motion */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a href="#main" class="skip-link">Skip to main content</a>
+
+  <header role="banner">
+    <div class="nav-container">
+      <a href="#" class="logo" aria-label="MediConnect Home">
+        <div class="logo-icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+            <polyline points="22 4 12 14.01 9 11.01"/>
+          </svg>
+        </div>
+        <span>MediConnect</span>
+      </a>
+
+      <button class="menu-toggle" aria-expanded="false" aria-controls="nav-menu" aria-label="Toggle navigation menu">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="3" y1="6" x2="21" y2="6"></line>
+          <line x1="3" y1="12" x2="21" y2="12"></line>
+          <line x1="3" y1="18" x2="21" y2="18"></line>
+        </svg>
+      </button>
+
+      <nav role="navigation" aria-label="Main navigation">
+        <ul id="nav-menu">
+          <li><a href="#features">Features</a></li>
+          <li><a href="#how-it-works">How It Works</a></li>
+          <li><a href="#demo">Live Demo</a></li>
+          <li><a href="#accessibility">Accessibility</a></li>
+          <li><a href="#testimonials">Testimonials</a></li>
+        </ul>
+      </nav>
+
+      <a href="#cta" class="nav-cta">Get Started</a>
+    </div>
+  </header>
+
+  <main id="main" role="main">
+    <!-- Hero Section -->
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-content">
+        <div class="hero-text">
+          <div class="hero-badge" role="status">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"></circle>
+              <path d="M12 6v6l4 2"></path>
+            </svg>
+            <span>Real-time Communication for All</span>
+          </div>
+
+          <h1 id="hero-title">Healthcare Communication<br>Without Barriers</h1>
+
+          <p class="hero-subtitle">
+            MediConnect enables direct, private conversations between Deaf, DeafBlind, and Hard of Hearing patients and their doctors — no interpreter needed. Speak freely, understand completely.
+          </p>
+
+          <div class="hero-buttons">
+            <a href="#cta" class="btn btn-primary">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+              </svg>
+              Start Free Trial
+            </a>
+            <a href="#demo" class="btn btn-secondary">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <polygon points="23 7 16 12 23 17 23 7"></polygon>
+                <rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect>
+              </svg>
+              Watch Demo
+            </a>
+          </div>
+        </div>
+
+        <div class="hero-visual">
+          <div class="hero-illustration" role="img" aria-label="MediConnect interface showing doctor and patient communicating through real-time transcription and visual aids">
+            <div class="illustration-scene">
+              <!-- Doctor side -->
+              <div class="floating-element" style="top: 10%; left: 10%;">
+                <div style="width: 80px; height: 80px; border-radius: 20px; background: linear-gradient(135deg, #dbeafe, #bfdbfe); display: flex; align-items: center; justify-content: center;">
+                  <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2">
+                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                    <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                    <path d="M12 16v6"></path>
+                    <path d="M9 19h6"></path>
+                  </svg>
+                </div>
+              </div>
+
+              <!-- Patient side -->
+              <div class="floating-element" style="top: 10%; right: 10%;">
+                <div style="width: 80px; height: 80px; border-radius: 20px; background: linear-gradient(135deg, #fce7f3, #fbcfe8); display: flex; align-items: center; justify-content: center;">
+                  <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#ec4899" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <path d="M12 8v4"></path>
+                    <path d="M12 16h.01"></path>
+                    <path d="M8 14s1.5 2 4 2 4-2 4-2"></path>
+                    <path d="M9.5 18a.5.5 0 0 1 0-1"></path>
+                    <path d="M14.5 18a.5.5 0 0 1 0-1"></path>
+                  </svg>
+                </div>
+              </div>
+
+              <!-- Central communication flow -->
+              <div style="position: absolute; top: 35%; left: 50%; transform: translateX(-50%);">
+                <div style="width: 200px; height: 4px; background: linear-gradient(90deg, var(--primary), var(--secondary)); border-radius: 2px; position: relative;">
+                  <div style="position: absolute; top: -8px; left: 0; width: 20px; height: 20px; border-radius: 50%; background: var(--primary); animation: pulse 2s infinite;"></div>
+                  <div style="position: absolute; top: -8px; right: 0; width: 20px; height: 20px; border-radius: 50%; background: var(--secondary); animation: pulse 2s infinite 0.5s;"></div>
+                </div>
+              </div>
+
+              <!-- Speech to text -->
+              <div class="floating-element" style="top: 50%; left: 15%;">
+                <div style="background: white; border: 2px solid var(--primary); border-radius: 12px; padding: 1rem; min-width: 180px; box-shadow: var(--shadow-md);">
+                  <div style="display: flex; align-items: center; gap: 0.5rem; color: var(--primary); font-weight: 600; margin-bottom: 0.5rem;">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"></path>
+                      <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+                      <line x1="12" y1="19" x2="12" y2="22"></line>
+                    </svg>
+                    Speech → Text
+                  </div>
+                  <p style="font-size: 0.875rem; color: var(--text-secondary);">"How are you feeling today?"</p>
+                  <p style="font-size: 0.875rem; color: var(--text-primary); font-weight: 500; margin-top: 0.25rem;">→ "How are you feeling today?"</p>
+                </div>
+              </div>
+
+              <!-- Text to speech -->
+              <div class="floating-element" style="top: 50%; right: 15%;">
+                <div style="background: white; border: 2px solid var(--secondary); border-radius: 12px; padding: 1rem; min-width: 180px; box-shadow: var(--shadow-md);">
+                  <div style="display: flex; align-items: center; gap: 0.5rem; color: var(--secondary); font-weight: 600; margin-bottom: 0.5rem;">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                      <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                    </svg>
+                    Text → Speech
+                  </div>
+                  <p style="font-size: 0.875rem; color: var(--text-secondary);">Type your response...</p>
+                  <p style="font-size: 0.875rem; color: var(--text-primary); font-weight: 500; margin-top: 0.25rem;">→ 🔊 "I'm feeling better, thank you"</p>
+                </div>
+              </div>
+
+              <!-- Visual instructions -->
+              <div class="floating-element" style="bottom: 15%; left: 50%; transform: translateX(-50%);">
+                <div style="display: flex; gap: 1rem;">
+                  <div style="background: white; border: 2px solid var(--accent); border-radius: 12px; padding: 1rem; min-width: 120px; text-align: center; box-shadow: var(--shadow-md);">
+                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2" style="margin: 0 auto 0.5rem;">
+                      <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+                      <path d="M8 21h8"></path>
+                      <path d="M12 17v4"></path>
+                    </svg>
+                    <p style="font-size: 0.875rem; font-weight: 600;">Visual Aids</p>
+                    <p style="font-size: 0.75rem; color: var(--text-secondary);">Step-by-step guides</p>
+                  </div>
+                  <div style="background: white; border: 2px solid var(--success); border-radius: 12px; padding: 1rem; min-width: 120px; text-align: center; box-shadow: var(--shadow-md);">
+                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2" style="margin: 0 auto 0.5rem;">
+                      <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                      <circle cx="12" cy="7" r="4"></circle>
+                    </svg>
+                    <p style="font-size: 0.875rem; font-weight: 600;">Private Chat</p>
+                    <p style="font-size: 0.75rem; color: var(--text-secondary);">No third party</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Features Section -->
+    <section id="features" class="features" aria-labelledby="features-title">
+      <div class="section-container">
+        <div class="section-header">
+          <span class="section-tag">Core Features</span>
+          <h2 id="features-title" class="section-title">Built for Accessible Healthcare</h2>
+          <p class="section-subtitle">Every feature is designed with Deaf, DeafBlind, and Hard of Hearing patients at the center — not as an afterthought.</p>
+        </div>
+
+        <div class="features-grid">
+          <article class="feature-card">
+            <div class="feature-icon speech" aria-hidden="true">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"></path>
+                <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+                <line x1="12" y1="19" x2="12" y2="22"></line>
+              </svg>
+            </div>
+            <h3 class="feature-title">Real-time Speech-to-Text</h3>
+            <p class="feature-desc">Instant, accurate transcription of doctor's speech with medical terminology support. Works offline and highlights key medical terms for easy reference.</p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon text" aria-hidden="true">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+              </svg>
+            </div>
+            <h3 class="feature-title">Text-to-Speech Communication</h3>
+            <p class="feature-desc">Natural-sounding voice synthesis for patient responses. Multiple voice options, adjustable speed, and medical vocabulary pronunciation.</p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon visual" aria-hidden="true">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+                <path d="M8 21h8"></path>
+                <path d="M12 17v4"></path>
+              </svg>
+            </div>
+            <h3 class="feature-title">Visual Instructions & Guides</h3>
+            <p class="feature-desc">Step-by-step visual guides for procedures, medication instructions, and follow-up care. High-contrast mode and tactile-ready designs for DeafBlind users.</p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon appointment" aria-hidden="true">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                <line x1="16" y1="2" x2="16" y2="6"></line>
+                <line x1="8" y1="2" x2="8" y2="6"></line>
+                <line x1="3" y1="10" x2="21" y2="10"></line>
+              </svg>
+            </div>
+            <h3 class="feature-title">Appointment & Preference Management</h3>
+            <p class="feature-desc">Schedule appointments, set communication preferences (ASL, captions, tactile), and manage provider notifications — all in one accessible dashboard.</p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon dashboard" aria-hidden="true">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="3" width="7" height="7"></rect>
+                <rect x="14" y="3" width="7" height="7"></rect>
+                <rect x="3" y="14" width="7" height="7"></rect>
+                <rect x="14" y="14" width="7" height="7"></rect>
+              </svg>
+            </div>
+            <h3 class="feature-title">Accessible Medical Dashboard</h3>
+            <p class="feature-desc">Personal health records, test results, and care plans presented in accessible formats. Screen-reader optimized with adjustable text sizing.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- How It Works -->
+    <section id="how-it-works" class="how-it-works" aria-labelledby="how-title">
+      <div class="section-container">
+        <div class="section-header">
+          <span class="section-tag">Simple Process</span>
+          <h2 id="how-title" class="section-title">How MediConnect Works</h2>
+          <p class="section-subtitle">Three simple steps to barrier-free healthcare communication</p>
+        </div>
+
+        <div class="steps">
+          <article class="step">
+            <div class="step-number" aria-hidden="true">1</div>
+            <h3 class="step-title">Set Up Your Profile</h3>
+            <p class="step-desc">Create your account, select communication preferences (ASL, live captions, tactile), and connect with your healthcare providers.</p>
+          </article>
+
+          <article class="step">
+            <div class="step-number" aria-hidden="true">2</div>
+            <h3 class="step-title">Join Your Appointment</h3>
+            <p class="step-desc">Start a secure video call. Doctor speaks — you see real-time captions. You type or sign — doctor hears natural voice synthesis.</p>
+          </article>
+
+          <article class="step">
+            <div class="step-number" aria-hidden="true">3</div>
+            <h3 class="step-title">Review & Follow Up</h3>
+            <p class="step-desc">Access visit summaries, visual care instructions, and medication guides. Message your provider directly through the platform.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Live Demo -->
+    <section id="demo" class="demo" aria-labelledby="demo-title">
+      <div class="section-container">
+        <div class="section-header">
+          <span class="section-tag">Try It Live</span>
+          <h2 id="demo-title" class="section-title">Interactive Demo</h2>
+          <p class="section-subtitle">Experience MediConnect's core communication flow. Click the scenarios below to see real-time transcription and voice synthesis in action.</p>
+        </div>
+
+        <div class="demo-container">
+          <div class="demo-phone" role="img" aria-label="MediConnect mobile app demo showing doctor-patient communication">
+            <div class="phone-screen">
+              <div class="phone-header">
+                <div style="display: flex; align-items: center; gap: 0.75rem;">
+                  <div style="width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg, var(--primary), var(--secondary)); display: flex; align-items: center; justify-content: center; color: white; font-weight: 600; font-size: 0.75rem;">DR</div>
+                  <div>
+                    <div style="font-weight: 600; font-size: 0.875rem;">Dr. Sarah Chen</div>
+                    <div style="font-size: 0.7rem; opacity: 0.8;">Cardiology • Live Captioning</div>
+                  </div>
+                </div>
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="opacity: 0.8;">
+                  <path d="M18 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                  <polyline points="18 4 8 14.01 5 11.01"></polyline>
+                </svg>
+              </div>
+
+              <div class="phone-content" id="demo-content">
+                <div class="demo-scenario" data-scenario="greeting">
+                  <div class="scenario-label">Doctor Speaking</div>
+                  <div class="scenario-text" id="doctor-text">"Good morning! How have you been feeling since your last visit?"</div>
+                </div>
+
+                <div class="demo-scenario" data-scenario="transcription">
+                  <div class="scenario-label">Live Transcription</div>
+                  <div class="scenario-text" id="caption-text" style="font-family: monospace; background: #f0f9ff; padding: 0.75rem; border-radius: 8px; border-left: 3px solid var(--primary);">Good morning! How have you been feeling since your last visit?</div>
+                </div>
+
+                <div class="demo-scenario" data-scenario="response">
+                  <div class="scenario-label">Patient Response</div>
+                  <div class="scenario-text">
+                    <textarea id="patient-input" placeholder="Type your response here..." style="width: 100%; min-height: 60px; padding: 0.75rem; border: 1px solid var(--border); border-radius: 8px; font-family: inherit; font-size: 0.875rem; resize: vertical;"></textarea>
+                  </div>
+                </div>
+
+                <div class="demo-scenario" data-scenario="visual">
+                  <div class="scenario-label">Visual Instruction</div>
+                  <div class="scenario-text">
+                    <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                      <button class="control-btn" style="padding: 0.5rem 1rem; font-size: 0.8rem;" data-visual="medication">💊 Medication Schedule</button>
+                      <button class="control-btn" style="padding: 0.5rem 1rem; font-size: 0.8rem;" data-visual="procedure">🩺 Procedure Guide</button>
+                      <button class="control-btn" style="padding: 0.5rem 1rem; font-size: 0.8rem;" data-visual="followup">📅 Follow-up Care</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="demo-controls">
+            <h3 style="font-size: 1.125rem; font-weight: 600; margin-bottom: 0.5rem;">Demo Scenarios</h3>
+            <p style="color: var(--text-secondary); font-size: 0.9375rem; margin-bottom: 1rem;">Click to simulate different stages of a medical appointment</p>
+
+            <button class="control-btn active" data-demo="greeting">
+              <svg class="control-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"></circle>
+                <path d="M12 8v4"></path>
+                <path d="M12 16h.01"></path>
+              </svg>
+              <span>1. Doctor Greeting</span>
+            </button>
+
+            <button class="control-btn" data-demo="symptoms">
+              <svg class="control-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+              </svg>
+              <span>2. Discussing Symptoms</span>
+            </button>
+
+            <button class="control-btn" data-demo="diagnosis">
+              <svg class="control-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                <polyline points="22 4 12 14.01 9 11.01"></polyline>
+              </svg>
+              <span>3. Diagnosis Explanation</span>
+            </button>
+
+            <button class="control-btn" data-demo="treatment">
+              <svg class="control-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+                <path d="M8 21h8"></path>
+                <path d="M12 17v4"></path>
+              </svg>
+              <span>4. Treatment Plan</span>
+            </button>
+
+            <button class="control-btn" data-demo="followup">
+              <svg class="control-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                <line x1="16" y1="2" x2="16" y2="6"></line>
+                <line x1="8" y1="2" x2="8" y2="6"></line>
+                <line x1="3" y1="10" x2="21" y2="10"></line>
+              </svg>
+              <span>5. Follow-up Scheduling</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Accessibility Features -->
+    <section id="accessibility" class="accessibility" aria-labelledby="access-title">
+      <div class="section-container">
+        <div class="section-header">
+          <span class="section-tag">Inclusive Design</span>
+          <h2 id="access-title" class="section-title">Accessibility First</h2>
+          <p class="section-subtitle">Built from the ground up for Deaf, DeafBlind, and Hard of Hearing users — meeting and exceeding WCAG 2.1 AA standards</p>
+        </div>
+
+        <div class="access-grid">
+          <article class="access-card">
+            <div class="access-icon" aria-hidden="true">
+              <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <circle cx="12" cy="12" r="10"></circle>
+                <path d="M12 6v6l4 2"></path>
+              </svg>
+            </div>
+            <h3 style="font-size: 1.125rem; font-weight: 600; margin-bottom: 0.5rem;">Screen Reader Optimized</h3>
+            <p style="color: var(--text-secondary);">Full ARIA support, semantic HTML, and logical focus order for seamless navigation with NVDA, JAWS, and VoiceOver.</p>
+          </article>
+
+          <article class="access-card">
+            <div class="access-icon" aria-hidden="true">
+              <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <circle cx="12" cy="12" r="10"></circle>
+                <path d="M12 8v4"></path>
+                <path d="M12 16h.01"></path>
+                <path d="M9.5 18a.5.5 0 0 1 0-1"></path>
+                <path d="M14.5 18a.5.5 0 0 1 0-1"></path>
+              </svg>
+            </div>
+            <h3 style="font-size: 1.125rem; font-weight: 600; margin-bottom: 0.5rem;">High Contrast & Large Text</h3>
+            <p style="color: var(--text-secondary);">Adjustable text sizing (up to 200%), high-contrast mode, and customizable color themes for low vision users.</p>
+          </article>
+
+          <article class="access-card">
+            <div class="access-icon" aria-hidden="true">
+              <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+              </svg>
+            </div>
+            <h3 style="font-size: 1.125rem; font-weight: 600; margin-bottom: 0.5rem;">Keyboard Navigation</h3>
+            <p style="color: var(--text-secondary);">Fully operable via keyboard with visible focus indicators, skip links, and logical tab order throughout.</p>
+          </article>
+
+          <article class="access-card">
+            <div class="access-icon" aria-hidden="true">
+              <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M17 18a5 5 0 0 0-10 0"></path>
+                <path d="M12 2v20"></path>
+                <path d="M2 12h20"></path>
+              </svg>
+            </div>
+            <h3 style="font-size: 1.125rem; font-weight: 600; margin-bottom: 0.5rem;">DeafBlind Support</h3>
+            <p style="color: var(--text-secondary);">Tactile-ready interfaces, Braille display compatibility, and haptic feedback patterns for alerts and navigation.</p>
+          </article>
+
+          <article class="access-card">
+            <div class="access-icon" aria-hidden="true">
+              <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+                <path d="M8 21h8"></path>
+                <path d="M12 17v4"></path>
+              </svg>
+            </div>
+            <h3 style="font-size: 1.125rem; font-weight: 600; margin-bottom: 0.5rem;">Visual Communication</h3>
+            <p style="color: var(--text-secondary);">ASL video integration, picture-based communication boards, and animated visual guides for procedures.</p>
+          </article>
+
+          <article class="access-card">
+            <div class="access-icon" aria-hidden="true">
+              <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+              </svg>
+            </div>
+            <h3 style="font-size: 1.125rem; font-weight: 600; margin-bottom: 0.5rem;">Privacy & Security</h3>
+            <p style="color: var(--text-secondary);">End-to-end encryption, HIPAA compliance, and zero third-party access — direct patient-doctor communication only.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Testimonials -->
+    <section id="testimonials" class="testimonials" aria-labelledby="testimonials-title">
+      <div class="section-container">
+        <div class="section-header">
+          <span class="section-tag">Trusted by Patients</span>
+          <h2 id="testimonials-title" class="section-title">Real Stories, Real Impact</h2>
+          <p class="section-subtitle">Hear from patients who've experienced barrier-free healthcare communication</p>
+        </div>
+
+        <div class="testimonial-grid">
+          <article class="testimonial-card">
+            <div class="testimonial-stars" aria-label="5 out of 5 stars">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></svg>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></svg>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></svg>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></svg>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></svg>
+            </div>
+            <p class="testimonial-text">"For the first time in 20 years, I had a real conversation with my doctor. No interpreter, no delays, no feeling like a burden. I could ask my questions directly and understand every word. It changed everything."</p>
+            <div class="testimonial-author">
+              <div class="author-avatar" aria-hidden="true">M.R.</div>
+              <div>
+                <div style="font-weight: 600;">Maria Rodriguez</div>
+                <div style="font-size: 0.875rem; color: var(--text-muted;">Deaf patient • Cardiology</div>
+              </div>
+            </div>
+          </article>
+
+          <article class="testimonial-card">
+            <div class="testimonial-stars" aria-label="5 out of 5 stars">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></svg>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></svg>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></svg>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></svg>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></svg>
+            </div>
+            <p class="testimonial-text">"The visual guides for my medication schedule and post-surgery care were incredible. I could actually understand what I needed to do without relying on family members to explain. My independence matters."</p>
+            <div class="testimonial-author">
+              <div class="author-avatar" aria-hidden="true">J.K.</div>
+              <div>
+                <div style="font-weight: 600;">James Kim</div>
+                <div style="font-size: 0.875rem; color: var(--text-muted);">DeafBlind patient • Post-surgical care</div>
+              </div>
+            </div>
+          </article>
+
+          <article class="testimonial-card">
+            <div class="testimonial-stars" aria-label="5 out of 5 stars">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></svg>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></svg>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></svg>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></svg>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></svg>
+            </div>
+            <p class="testimonial-text">"As a Hard of Hearing person, I've always struggled with medical terminology in noisy clinics. MediConnect's live captions with medical dictionary support means I never miss critical information. It's a game-changer."</p>
+            <div class="testimonial-author">
+              <div class="author-avatar" aria-hidden="true">S.P.</div>
+              <div>
+                <div style="font-weight: 600;">Sarah Patel</div>
+                <div style="font-size: 0.875rem; color: var(--text-muted);">Hard of Hearing • Primary Care</div>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section id="cta" class="cta-section" aria-labelledby="cta-title">
+      <h2 id="cta-title" class="cta-title">Ready for Barrier-Free Healthcare?</h2>
+      <p class="cta-text">Join thousands of patients and providers already using MediConnect. Start your free 30-day trial — no credit card required.</p>
+      <div class="cta-buttons">
+        <a href="#" class="btn btn-white" style="padding: 1rem 2rem; font-size: 1.0625rem;">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+          </svg>
+          Start Free Trial
+        </a>
+        <a href="#demo" class="btn btn-outline-white" style="padding: 1rem 2rem; font-size: 1.0625rem;">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polygon points="23 7 16 12 23 17 23 7"></polygon>
+            <rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect>
+          </svg>
+          See Full Demo
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <footer role="contentinfo">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a href="#" class="logo" aria-label="MediConnect Home">
+          <div class="logo-icon" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+              <polyline points="22 4 12 14.01 9 11.01"></polyline>
+            </svg>
+          </div>
+          <span>MediConnect</span>
+        </a>
+        <p>Empowering Deaf, DeafBlind, and Hard of Hearing patients to communicate directly with their healthcare providers — privately, accurately, and with dignity.</p>
+      </div>
+
+      <nav>
+        <h3 class="footer-title">Product</h3>
+        <ul class="footer-links">
+          <li><a href="#features">Features</a></li>
+          <li><a href="#accessibility">Accessibility</a></li>
+          <li><a href="#">Pricing</a></li>
+          <li><a href="#">Integrations</a></li>
+          <li><a href="#">API Docs</a></li>
+        </ul>
+      </nav>
+
+      <nav>
+        <h3 class="footer-title">Resources</h3>
+        <ul class="footer-links">
+          <li><a href="#">Help Center</a></li>
+          <li><a href="#">Community</a></li>
+          <li><a href="#">Blog</a></li>
+          <li><a href="#">Webinars</a></li>
+          <li><a href="#">Accessibility Guide</a></li>
+        </ul>
+      </nav>
+
+      <nav>
+        <h3 class="footer-title">Company</h3>
+        <ul class="footer-links">
+          <li><a href="#">About Us</a></li>
+          <li><a href="#">Careers</a></li>
+          <li><a href="#">Press</a></li>
+          <li><a href="#">Contact</a></li>
+          <li><a href="#">Partnerships</a></li>
+        </ul>
+      </nav>
+    </div>
+
+    <div class="footer-bottom">
+      <p>&copy; 2025 MediConnect. All rights reserved. Built with accessibility at heart.</p>
+      <div class="social-links">
+        <a href="#" aria-label="Twitter"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M23 3a10.9 10.9 0 0 1-3.14 1.53 4.48 4.48 0 0 0-7.86 3v1A10.66 10.66 0 0 1 3 4s-4 9 5 13a11.64 11.64 0 0 1-7 2c9 5 20 0 20-11.5a4.5 4.5 0 0 0-.08-.83A7.72 7.72 0 0 0 23 3z"></path></svg></a>
+        <a href="#" aria-label="LinkedIn"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"></path><rect x="2" y="9" width="4" height="12"></rect><circle cx="4" cy="4" r="2"></circle></svg></a>
+        <a href="#" aria-label="GitHub"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.374 0 0 5.373 0 12c0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0112 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576C20.566 21.797 24 17.3 24 12c0-6.627-5.373-12-12-12z"></path></svg></a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Mobile menu toggle
+    const menuToggle = document.querySelector('.menu-toggle');
+    const navMenu = document.querySelector('#nav-menu');
+
+    menuToggle?.addEventListener('click', () => {
+      const isOpen = navMenu.classList.toggle('open');
+      menuToggle.setAttribute('aria-expanded', isOpen);
+    });
+
+    // Demo functionality
+    const demoButtons = document.querySelectorAll('[data-demo]');
+    const doctorText = document.getElementById('doctor-text');
+    const captionText = document.getElementById('caption-text');
+    const patientInput = document.getElementById('patient-input');
+
+    const scenarios = {
+      greeting: {
+        doctor: '"Good morning! How have you been feeling since your last visit?"',
+        caption: 'Good morning! How have you been feeling since your last visit?'
+      },
+      symptoms: {
+        doctor: '"I see your blood pressure has improved. Are you experiencing any chest pain, shortness of breath, or dizziness?"',
+        caption: 'I see your blood pressure has improved. Are you experiencing any chest pain, shortness of breath, or dizziness?'
+      },
+      diagnosis: {
+        doctor: '"Based on your tests, you have atrial fibrillation. It\'s an irregular heartbeat that we can manage with medication."',
+        caption: 'Based on your tests, you have atrial fibrillation. It\'s an irregular heartbeat that we can manage with medication.'
+      },
+      treatment: {
+        doctor: '"I\'m prescribing Metoprolol 25mg twice daily. Take it with food. We\'ll check your levels in two weeks."',
+        caption: 'I\'m prescribing Metoprolol 25mg twice daily. Take it with food. We\'ll check your levels in two weeks.'
+      },
+      followup: {
+        doctor: '"Let\'s schedule your follow-up for two weeks from today. Would Tuesday at 10 AM work for you?"',
+        caption: 'Let\'s schedule your follow-up for two weeks from today. Would Tuesday at 10 AM work for you?'
+      }
+    };
+
+    demoButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        demoButtons.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+
+        const scenario = scenarios[btn.dataset.demo];
+        if (scenario) {
+          doctorText.textContent = scenario.doctor;
+          captionText.textContent = scenario.caption;
+
+          // Animate caption appearance
+          captionText.style.opacity = '0';
+          setTimeout(() => {
+            captionText.style.opacity = '1';
+          }, 50);
+        }
+      });
+    });
+
+    // Visual instruction buttons
+    document.querySelectorAll('[data-visual]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const visuals = {
+          medication: '💊 Medication Schedule\n\nMorning: Metoprolol 25mg with breakfast\nEvening: Metoprolol 25mg with dinner\n\n⚠️ Do not skip doses\n📞 Call if: heart rate < 50 bpm',
+          procedure: '🩺 Echocardiogram Procedure\n\n1. Change into gown\n2. Lie on left side\n3. Gel applied to chest\n4. Probe moved over heart\n5. Images captured (20 min)\n6. Wipe off gel, dress\n\n✅ No preparation needed',
+          followup: '📅 Follow-up Care Plan\n\n• 2 weeks: Cardiology check-up\n• 4 weeks: Blood work (labs)\n• 3 months: Echocardiogram repeat\n• 6 months: Medication review\n\n📱 Portal messages anytime'
+        };
+        alert(visuals[btn.dataset.visual]);
+      });
+    });
+
+    // Patient input simulation
+    patientInput?.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        const text = patientInput.value.trim();
+        if (text) {
+          alert(`🔊 Text-to-Speech: "${text}"\n\nDoctor hears: Natural voice synthesis of your message`);
+          patientInput.value = '';
+        }
+      }
+    });
+
+    // Smooth scroll for anchor links
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+      anchor.addEventListener('click', function(e) {
+        const target = document.querySelector(this.getAttribute('href'));
+        if (target) {
+          e.preventDefault();
+          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          // Close mobile menu if open
+          navMenu.classList.remove('open');
+          menuToggle.setAttribute('aria-expanded', 'false');
+        }
+      });
+    });
+
+    // Intersection Observer for scroll animations
+    const observerOptions = {
+      threshold: 0.1,
+      rootMargin: '0px 0px -50px 0px'
+    };
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.style.animationPlayState = 'running';
+        }
+      });
+    }, observerOptions);
+
+    document.querySelectorAll('.feature-card, .step, .testimonial-card, .access-card').forEach(el => {
+      el.style.animation = 'fadeInUp 0.6s ease forwards';
+      el.style.animationPlayState = 'paused';
+      observer.observe(el);
+    });
+
+    // Reduced motion check
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      document.querySelectorAll('.feature-card, .step, .testimonial-card, .access-card').forEach(el => {
+        el.style.animation = 'none';
+        el.style.opacity = '1';
+      });
+    }
+  </script>
+
+  <style>
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.3); opacity: 0.6; }
+    }
+  </style>
+  <script src="js/landing-integration.js"></script>
+</body>
+</html>

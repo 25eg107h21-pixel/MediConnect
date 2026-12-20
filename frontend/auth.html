@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign In or Register — MediConnect</title>
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <a href="#main" class="skip-link">Skip to main content</a>
+
+  <div class="prototype-banner" role="note">
+    <strong>Hackathon Prototype Notice:</strong> MediConnect uses fictional demo data only. It is not intended for emergency medical communication, clinical diagnosis, or HIPAA-regulated production use.
+  </div>
+
+  <header class="app-header" role="banner">
+    <div class="app-header-inner">
+      <a href="index.html" class="brand-logo" aria-label="Return to MediConnect home page">
+        <span class="brand-logo-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+            <polyline points="22 4 12 14.01 9 11.01"/>
+          </svg>
+        </span>
+        <span>MediConnect</span>
+      </a>
+      <div class="header-actions">
+        <a href="index.html" class="btn btn-secondary btn-sm">Back to Home</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="auth-page" role="main">
+    <div class="auth-shell">
+      <aside class="auth-aside" aria-label="Platform overview and demo credentials">
+        <div>
+          <h1>Accessible healthcare communication for every visit</h1>
+          <p>
+            Connect directly with clinicians using live browser speech-to-text captions,
+            text-to-speech playback, persistent messaging, appointments, and structured
+            visual medical instructions.
+          </p>
+        </div>
+
+        <div class="demo-box">
+          <h2>Hackathon Demo Accounts (Fictional Data)</h2>
+          <div class="demo-account-item">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;">
+              <strong>Patient Demo — Elena Vance</strong>
+              <button type="button" class="btn btn-sm" style="background:#ffffff;color:#1d4ed8;padding:0.25rem 0.6rem;font-size:0.75rem;" id="fill-patient-demo">Fill</button>
+            </div>
+            <div>Email: <code>patient.demo@mediconnect.local</code></div>
+            <div>Password: <code>PatientDemo123!</code></div>
+          </div>
+
+          <div class="demo-account-item">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;">
+              <strong>Doctor Demo — Dr. Priya Nair</strong>
+              <button type="button" class="btn btn-sm" style="background:#ffffff;color:#0891b2;padding:0.25rem 0.6rem;font-size:0.75rem;" id="fill-doctor-demo">Fill</button>
+            </div>
+            <div>Email: <code>doctor.demo@mediconnect.local</code></div>
+            <div>Password: <code>DoctorDemo123!</code></div>
+          </div>
+        </div>
+      </aside>
+
+      <section class="auth-main" aria-label="Account authentication">
+        <div class="auth-tabs" role="tablist" aria-label="Choose sign in or register">
+          <button type="button" class="auth-tab" role="tab" id="tab-login" aria-selected="true" aria-controls="panel-login">Sign In</button>
+          <button type="button" class="auth-tab" role="tab" id="tab-register" aria-selected="false" aria-controls="panel-register">Create Account</button>
+        </div>
+
+        <div id="auth-message" role="alert" aria-live="assertive" style="display:none;"></div>
+
+        <!-- Login Form -->
+        <div id="panel-login" role="tabpanel" aria-labelledby="tab-login">
+          <form id="login-form" novalidate>
+            <div class="form-group">
+              <label for="login-email" class="form-label">Email Address</label>
+              <input type="email" id="login-email" class="form-input" autocomplete="email" required placeholder="you@example.com">
+            </div>
+            <div class="form-group">
+              <label for="login-password" class="form-label">Password</label>
+              <input type="password" id="login-password" class="form-input" autocomplete="current-password" required placeholder="Enter your password">
+            </div>
+            <button type="submit" class="btn btn-primary btn-lg" style="width:100%;" id="login-submit">
+              Sign In to MediConnect
+            </button>
+          </form>
+        </div>
+
+        <!-- Register Form -->
+        <div id="panel-register" role="tabpanel" aria-labelledby="tab-register" hidden>
+          <form id="register-form" novalidate>
+            <fieldset style="border:none;margin-bottom:1rem;">
+              <legend class="form-label" style="margin-bottom:0.5rem;">I am registering as a:</legend>
+              <div class="role-selector">
+                <button type="button" class="role-option selected" data-role="patient" aria-pressed="true">
+                  <strong>Patient</strong>
+                  <span>Access captions, messages, appointments &amp; guides</span>
+                </button>
+                <button type="button" class="role-option" data-role="doctor" aria-pressed="false">
+                  <strong>Doctor</strong>
+                  <span>Manage requests, message patients &amp; share guides</span>
+                </button>
+              </div>
+              <input type="hidden" id="register-role" value="patient">
+            </fieldset>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="reg-name" class="form-label">Full Name *</label>
+                <input type="text" id="reg-name" class="form-input" autocomplete="name" required placeholder="Full name">
+              </div>
+              <div class="form-group">
+                <label for="reg-email" class="form-label">Email Address *</label>
+                <input type="email" id="reg-email" class="form-input" autocomplete="email" required placeholder="you@example.com">
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="reg-password" class="form-label">Password * (min. 8 characters)</label>
+              <input type="password" id="reg-password" class="form-input" autocomplete="new-password" required minlength="8" placeholder="Create a strong password">
+            </div>
+
+            <!-- Patient-specific fields -->
+            <div id="patient-fields">
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="reg-hearing-profile" class="form-label">Communication Identity</label>
+                  <select id="reg-hearing-profile" class="form-select">
+                    <option value="Deaf">Deaf</option>
+                    <option value="DeafBlind">DeafBlind</option>
+                    <option value="Hard of Hearing">Hard of Hearing</option>
+                    <option value="Speech / Written Preferred">Prefer Written / Speech-Assisted</option>
+                    <option value="Prefer not to say">Prefer not to say</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="reg-comm-pref" class="form-label">Primary Preference</label>
+                  <select id="reg-comm-pref" class="form-select">
+                    <option value="live_captions">Live Captions</option>
+                    <option value="text_only">Text-Based Messaging</option>
+                    <option value="tts_assisted">Text-to-Speech Assisted</option>
+                    <option value="visual_first">Visual Instructions First</option>
+                    <option value="tactile_high_contrast">High-Contrast / Tactile-Friendly</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="reg-phone" class="form-label">Phone (optional)</label>
+                  <input type="tel" id="reg-phone" class="form-input" placeholder="555-0100">
+                </div>
+                <div class="form-group">
+                  <label for="reg-dob" class="form-label">Date of Birth (optional)</label>
+                  <input type="date" id="reg-dob" class="form-input">
+                </div>
+              </div>
+            </div>
+
+            <!-- Doctor-specific fields -->
+            <div id="doctor-fields" hidden>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="reg-specialization" class="form-label">Specialization *</label>
+                  <input type="text" id="reg-specialization" class="form-input" placeholder="e.g., Cardiology, Primary Care">
+                </div>
+                <div class="form-group">
+                  <label for="reg-clinic" class="form-label">Clinic / Hospital</label>
+                  <input type="text" id="reg-clinic" class="form-input" placeholder="Clinic name">
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="reg-license" class="form-label">License / Demo ID</label>
+                  <input type="text" id="reg-license" class="form-input" placeholder="e.g., DEMO-MD-101">
+                </div>
+                <div class="form-group">
+                  <label for="reg-exp" class="form-label">Years of Experience</label>
+                  <input type="number" id="reg-exp" class="form-input" min="0" max="80" value="5">
+                </div>
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-lg" style="width:100%;" id="register-submit">
+              Create MediConnect Account
+            </button>
+          </form>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+</body>
+</html>
